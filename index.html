@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>General Chemistry Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #010c1f;
+    --card: #050f28;
+    --blue: #1a6fff;
+    --accent: #60a5fa;
+    --teal: #22d3ee;
+    --gold: #f59e0b;
+    --white: #eef4ff;
+    --gray: #7a9cc4;
+    --green: #22c55e;
+    --red: #ef4444;
+    --border: rgba(26,111,255,0.15);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--bg);
+    color: var(--white);
+    min-height: 100vh;
+  }
+  body::before {
+    content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse 70% 50% at 15% 10%, rgba(26,111,255,0.1) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 85% 85%, rgba(34,211,238,0.06) 0%, transparent 50%);
+  }
+
+  /* HEADER */
+  header {
+    position: sticky; top:0; z-index:100;
+    background: rgba(5,15,40,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 22px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px; color: var(--accent);
+    letter-spacing: 2px; display:flex; align-items:center; gap:7px;
+    flex-shrink:0;
+  }
+  .logo-icon { animation: spin 10s linear infinite; display:inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hd-right {
+    display:flex; gap:16px; align-items:center; flex:1; justify-content:flex-end;
+    flex-wrap:wrap;
+  }
+  .hd-stat {
+    font-family:'Space Mono',monospace; font-size:12px;
+    display:flex; align-items:center; gap:5px; color:var(--gray);
+  }
+  .hd-dot { width:7px;height:7px;border-radius:50%; }
+  .dot-g { background:var(--green); box-shadow:0 0 5px var(--green); }
+  .dot-r { background:var(--red);   box-shadow:0 0 5px var(--red); }
+  .hd-num { color:var(--white); font-weight:700; font-size:13px; }
+  .prog-bar {
+    height:3px; background:rgba(26,111,255,0.12); border-radius:99px;
+    flex:1; min-width:60px; max-width:180px;
+  }
+  .prog-fill {
+    height:100%;
+    background:linear-gradient(90deg, var(--blue), var(--teal));
+    border-radius:99px; transition:width 0.5s ease;
+    box-shadow:0 0 8px var(--blue);
+  }
+
+  /* MAIN */
+  main {
+    position:relative; z-index:1;
+    max-width: 760px; margin:0 auto;
+    padding: 28px 16px 100px;
+  }
+
+  /* SECTION DIVIDER */
+  .sec-head {
+    display:flex; align-items:center; gap:12px;
+    margin: 36px 0 18px;
+  }
+  .sec-line { flex:1; height:1px; background:var(--border); }
+  .sec-lbl {
+    font-family:'Space Mono',monospace; font-size:10px;
+    letter-spacing:2px; color:var(--accent);
+    padding:4px 13px; border:1px solid var(--border);
+    border-radius:99px; background:rgba(26,111,255,0.07);
+    white-space:nowrap;
+  }
+
+  /* CARD */
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 20px;
+    margin-bottom: 12px;
+    position: relative; overflow: hidden;
+  }
+  .q-card::before {
+    content:''; position:absolute; top:0; right:0; left:0; height:3px;
+    background:linear-gradient(90deg, var(--blue), var(--teal));
+    opacity:0; transition:opacity 0.3s;
+  }
+  .q-card.done::before { opacity:1; }
+
+  .q-meta {
+    display:flex; align-items:center; gap:9px; margin-bottom:11px;
+  }
+  .q-num {
+    font-family:'Space Mono',monospace; font-size:10px;
+    color:var(--accent); letter-spacing:1px;
+  }
+  .q-badge {
+    font-size:9px; padding:2px 9px; border-radius:99px;
+    font-family:'Space Mono',monospace; letter-spacing:1px;
+  }
+  .b-mcq   { background:rgba(26,111,255,0.15); border:1px solid rgba(26,111,255,0.35); color:var(--accent); }
+  .b-tf    { background:rgba(34,211,238,0.1);  border:1px solid rgba(34,211,238,0.3);  color:var(--teal); }
+  .b-essay { background:rgba(245,158,11,0.1);  border:1px solid rgba(245,158,11,0.3);  color:var(--gold); }
+  .q-ico { margin-right:auto; font-size:16px; }
+
+  .q-text {
+    font-size:15px; line-height:1.8; color:var(--white); margin-bottom:16px;
+  }
+
+  /* MCQ */
+  .opts { display:flex; flex-direction:column; gap:8px; }
+  .opt {
+    background:rgba(26,111,255,0.05); border:1px solid var(--border);
+    border-radius:10px; padding:12px 15px;
+    cursor:pointer; display:flex; align-items:center; gap:12px;
+    font-family:'Tajawal',sans-serif; font-size:14px; color:var(--white);
+    transition:all 0.2s; text-align:right;
+  }
+  .opt:hover:not(:disabled) {
+    border-color:var(--blue); background:rgba(26,111,255,0.11);
+    transform:translateX(-3px);
+  }
+  .opt-lbl {
+    width:26px;height:26px;border-radius:6px;flex-shrink:0;
+    background:rgba(26,111,255,0.1); border:1px solid rgba(26,111,255,0.28);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Mono',monospace; font-size:10px; font-weight:700;
+    color:var(--accent); transition:all 0.2s;
+  }
+  .opt.correct { border-color:var(--green); background:rgba(34,197,94,0.09); }
+  .opt.correct .opt-lbl { background:var(--green); border-color:var(--green); color:#fff; }
+  .opt.wrong   { border-color:var(--red);   background:rgba(239,68,68,0.07); }
+  .opt.wrong   .opt-lbl { background:var(--red);   border-color:var(--red);   color:#fff; }
+
+  /* T/F */
+  .tf-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .tf-btn {
+    background:rgba(26,111,255,0.05); border:1px solid var(--border);
+    border-radius:12px; padding:18px 10px;
+    cursor:pointer; text-align:center;
+    font-family:'Tajawal',sans-serif; font-size:16px; font-weight:700;
+    color:var(--white); display:flex; flex-direction:column;
+    align-items:center; gap:7px; transition:all 0.2s;
+  }
+  .tf-btn .tf-ico { font-size:28px; }
+  .tf-btn:hover:not(:disabled) { transform:translateY(-3px); }
+  .tf-true:hover:not(:disabled)  { border-color:var(--green); background:rgba(34,197,94,0.09); }
+  .tf-false:hover:not(:disabled) { border-color:var(--red);   background:rgba(239,68,68,0.09); }
+  .tf-btn.correct { border-color:var(--green); background:rgba(34,197,94,0.12); }
+  .tf-btn.wrong   { border-color:var(--red);   background:rgba(239,68,68,0.11); }
+
+  /* ESSAY */
+  .essay-box {
+    background:rgba(245,158,11,0.05); border:1px solid rgba(245,158,11,0.18);
+    border-radius:12px; padding:18px;
+  }
+  .essay-lbl {
+    font-size:10px; color:var(--gold); letter-spacing:1px;
+    font-family:'Space Mono',monospace; margin-bottom:10px;
+  }
+  .essay-ans { font-size:13px; line-height:1.95; color:var(--white); }
+  .essay-note {
+    margin-top:12px; padding:9px 13px;
+    background:rgba(26,111,255,0.06); border-radius:7px;
+    border-right:3px solid var(--blue); font-size:12px; color:var(--gray);
+  }
+
+  /* FEEDBACK */
+  .feedback {
+    display:none; margin-top:12px;
+    border-radius:10px; padding:12px 16px;
+    font-size:13px; line-height:1.7;
+    animation: fadeUp 0.3s ease;
+  }
+  .feedback.show { display:flex; gap:10px; align-items:flex-start; }
+  .fb-c { background:rgba(34,197,94,0.07); border:1px solid rgba(34,197,94,0.22); }
+  .fb-w { background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.2); }
+  .fb-icon { font-size:18px; flex-shrink:0; margin-top:1px; }
+  .fb-title { font-weight:700; margin-bottom:2px; }
+  .ftc { color:var(--green); } .ftw { color:var(--red); }
+  .fb-detail { color:var(--gray); font-size:12px; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+
+  /* RESULTS BAR */
+  #resBar {
+    display:none; position:fixed; bottom:0; left:0; right:0; z-index:200;
+    background:rgba(5,15,40,0.96); backdrop-filter:blur(20px);
+    border-top:1px solid var(--border);
+    padding:14px 22px; flex-direction:column; gap:8px;
+  }
+  #resBar.show { display:flex; }
+  .res-row { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .res-score {
+    font-family:'Space Mono',monospace; font-size:20px; font-weight:700;
+    background:linear-gradient(135deg,var(--accent),var(--teal));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .res-msg { color:var(--gray); font-size:13px; flex:1; }
+  .btn-restart {
+    background:linear-gradient(135deg,var(--blue),#0a4bcc);
+    color:#fff; border:none; padding:9px 22px;
+    border-radius:9px; cursor:pointer;
+    font-family:'Tajawal',sans-serif; font-size:14px; font-weight:700;
+    transition:all 0.2s; box-shadow:0 4px 16px rgba(26,111,255,0.3);
+  }
+  .btn-restart:hover { transform:translateY(-2px); box-shadow:0 7px 24px rgba(26,111,255,0.5); }
+  .res-stats { display:flex; gap:18px; }
+  .res-stat { font-size:12px; font-family:'Space Mono',monospace; }
+  .rsc { color:var(--green); } .rsw { color:var(--red); }
+
+  @media(max-width:560px){
+    .q-card { padding:16px 13px; }
+    .q-text { font-size:14px; }
+    header { padding:9px 12px; }
+    .prog-bar { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span class="logo-icon">⚗️</span> CHEM·QUIZ</div>
+  <div class="hd-right">
+    <div class="hd-stat"><span class="hd-dot dot-g"></span><span class="hd-num" id="hC">0</span></div>
+    <div class="hd-stat"><span class="hd-dot dot-r"></span><span class="hd-num" id="hW">0</span></div>
+    <div class="hd-stat" style="color:var(--gray)"><span id="hD">0</span>/<span id="hT">0</span></div>
+    <div class="prog-bar"><div class="prog-fill" id="pFill" style="width:0%"></div></div>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<div id="resBar">
+  <div class="res-row">
+    <div class="res-score" id="rScore">0%</div>
+    <div class="res-msg" id="rMsg"></div>
+    <button class="btn-restart" onclick="restart()">🔄 إعادة الاختبار</button>
+  </div>
+  <div class="res-stats">
+    <span class="res-stat rsc">✅ <span id="rC">0</span> صحيح</span>
+    <span class="res-stat rsw">❌ <span id="rW">0</span> خطأ</span>
+    <span class="res-stat" style="color:var(--gray)">📋 <span id="rT">0</span> سؤال</span>
+  </div>
+</div>
+
+<script>
+const Q = [
+  {t:'mcq',q:'الدهون مجموعة غير متجانسة تتشابه في خصائصها __________ أكثر من خصائصها الكيميائية.',o:['الفيزيائية','البيولوجية','الغذائية','البنيوية'],a:0,e:'الدهون تُصنَّف حسب خصائصها الفيزيائية (الذوبان في المذيبات غير القطبية).'},
+  {t:'mcq',q:'الدهون بشكل عام:',o:['ذائبة في الماء وغير ذائبة في المذيبات غير القطبية','غير ذائبة في الماء وذائبة في المذيبات غير القطبية','ذائبة في الماء والإيثر معاً','غير ذائبة في جميع المذيبات'],a:1,e:'الدهون غير ذائبة في الماء وذائبة في الإيثر والكلوروفورم.'},
+  {t:'mcq',q:'الزيوت الثابتة والدهون والشمع هي إسترات أحماض دهنية طويلة السلسلة مع:',o:['الكربوهيدرات','الكحولات','الأحماض الأمينية','حمض الفوسفوريك'],a:1,e:'هي إسترات مع كحولات — جلسرول في الدهون، كحولات أعلى في الشمع.'},
+  {t:'mcq',q:'الفرق الرئيسي بين الدهون والشمع هو:',o:['نوع الحمض الدهني','نوع الكحول (جلسرول في الدهون، كحول أعلى وزناً في الشمع)','عدد الروابط المزدوجة','المصدر نباتي أو حيواني'],a:1,e:'الدهون تستخدم الجلسرول والشمع يستخدم كحولات أحادية عالية الوزن الجزيئي.'},
+  {t:'mcq',q:'الحمض الدهني يتميز بوجود:',o:['مجموعة أمينية متصلة بسلسلة هيدروكربونية','مجموعة كربوكسيل متصلة بسلسلة هيدروكربونية طويلة','مجموعة فوسفات','جزيء سكر'],a:1,e:'حمض دهني = سلسلة هيدروكربونية + مجموعة كربوكسيل (-COOH).'},
+  {t:'mcq',q:'"ذيل" الحمض الدهني هو:',o:['محب للماء (Hydrophilic)','كاره للماء (Hydrophobic)','مذبذب (Amphipathic)','قطبي'],a:1,e:'الذيل (السلسلة الهيدروكربونية) كاره للماء، الرأس محب للماء.'},
+  {t:'mcq',q:'الأحماض الدهنية المشبعة:',o:['تحتوي على رابطة مزدوجة أو أكثر','ليس لها روابط مزدوجة (كل كربون مشبع بالهيدروجين)','سائلة في درجة حرارة الغرفة','تأتي أساساً من المصادر النباتية'],a:1,e:'المشبعة خالية تماماً من الروابط المزدوجة.'},
+  {t:'mcq',q:'أيٌّ مما يلي مثال على حمض دهني مشبع؟',o:['حمض الأوليك','حمض اللينوليك','حمض البالمتيك','حمض اللينولينيك'],a:2,e:'حمض البالمتيك (C16:0) مشبع. الباقية غير مشبعة.'},
+  {t:'mcq',q:'الأحماض الدهنية غير المشبعة:',o:['ليس لها روابط مزدوجة','يمكن أن يكون لها رابطة مزدوجة أو أكثر','صلبة في درجة حرارة الغرفة','توجد فقط في الدهون الحيوانية'],a:1,e:'غير المشبعة = رابطة مزدوجة واحدة أو أكثر.'},
+  {t:'mcq',q:'الحمض الدهني الذي يحتوي على رابطة مزدوجة واحدة يُسمى:',o:['متعدد عدم التشبع','أحادي عدم التشبع','مشبعاً','حمض دهني ترانس'],a:1,e:'أحادي عدم التشبع = رابطة مزدوجة واحدة (مثل حمض الأوليك).'},
+  {t:'mcq',q:'الروابط المزدوجة في الأحماض الدهنية الطبيعية عادةً في تكوين:',o:['ترانس (Trans)','سيس (Cis)','كلاهما','لا شيء منهما'],a:1,e:'التكوين السيس يسبب انحناءات تمنع التراص المحكم.'},
+  {t:'mcq',q:'كلما زاد عدد الروابط المزدوجة في الحمض الدهني كانت درجة انصهاره:',o:['أعلى','أخفض','ثابتة','متغيرة'],a:1,e:'الروابط المزدوجة تمنع التراص فتخفض درجة الانصهار.'},
+  {t:'mcq',q:'الزيوت النباتية سائلة في درجة حرارة الغرفة لأنها:',o:['مشبعة','تحتوي على انحناءات بسبب الروابط المزدوجة السيس','قصيرة السلسلة','تحتوي على الكوليسترول'],a:1,e:'الانحناءات السيس تمنع التراص فتبقى الزيوت سائلة.'},
+  {t:'mcq',q:'الزيوت الثابتة تُستخلص في الغالب من:',o:['المصادر الحيوانية','المصادر النباتية','المصادر المعدنية','المصادر الاصطناعية'],a:1,e:'معظم الزيوت الثابتة نباتية المصدر.'},
+  {t:'mcq',q:'الدهون البسيطة (Simple Lipids) تشمل:',o:['الفسفوليبيدات والجليكوليبيدات','الدهون والزيوت والشمع','الستيرويدات والبروستاجلاندين','الفيتامينات A D E K'],a:1,e:'الدهون البسيطة = إسترات فقط: دهون + زيوت + شمع.'},
+  {t:'mcq',q:'الشمع عبارة عن إسترات أحماض دهنية مع:',o:['الجلسرول','كحولات أحادية الهيدروكسيل عالية الوزن الجزيئي','السفينجوزين','الكولين'],a:1,e:'شمع = حمض دهني + كحول أحادي عالي الوزن الجزيئي.'},
+  {t:'mcq',q:'الثلاثي أسيل جلسرول (Triacylglycerol) يتكون من:',o:['حمض دهني واحد + جلسرول','ثلاثة أحماض دهنية مرتبطة بجلسرول واحد','حمضان دهنيان + فوسفات','سفينجوزين + كربوهيدرات'],a:1,e:'دهون ثلاثية = جلسرول + 3 أحماض دهنية بروابط إسترية.'},
+  {t:'mcq',q:'الدهون الثلاثية التي تحتوي على ثلاثة أحماض دهنية متطابقة تُسمى:',o:['دهون ثلاثية مختلطة','دهون ثلاثية بسيطة','دهون معقدة','دهون مشتقة'],a:1,e:'بسيطة = أحماض متطابقة. مختلطة = أحماض مختلفة.'},
+  {t:'mcq',q:'مثال على دهون ثلاثية بسيطة:',o:['Palmito-oleo-stearin','Tristearin','Sphingomyelin','Lecithin'],a:1,e:'Tristearin = ثلاثة أحماض ستياريك + جلسرول.'},
+  {t:'mcq',q:'الفسفوليبيدات هي جزيئات:',o:['كارهة للماء تماماً','مذبذبة (Amphipathic)','محبة للماء تماماً','غير قطبية فقط'],a:1,e:'الفسفوليبيدات مذبذبة: رأس محب للماء + ذيلان كارهان.'},
+  {t:'mcq',q:'أكثر الفسفوليبيدات وفرة في أغشية الخلايا:',o:['Sphingomyelin','Phosphatidylcholine (Lecithin)','Cephalin','Cerebroside'],a:1,e:'الليسيثين المكون الرئيسي لأغشية الخلايا.'},
+  {t:'mcq',q:'السفينجوميلين يحتوي على:',o:['الجلسرول','السفينجوزين بدلاً من الجلسرول','كربوهيدرات فقط','أربع حلقات مندمجة'],a:1,e:'السفينجوميلين = سفينجوزين + حمض دهني + فوسفات كولين.'},
+  {t:'mcq',q:'الجليكوليبيدات (مثل السيريبروزيد) تحتوي على:',o:['مجموعة فوسفات','سفينجوزين + حمض دهني + كربوهيدرات','أحماض دهنية وجلسرول فقط','كوليسترول'],a:1,e:'الجليكوليبيدات = سفينجوزين + حمض دهني + سكر.'},
+  {t:'mcq',q:'الستيرويدات تتميز بوجود:',o:['هيكل جلسرول','أربع حلقات كربونية مندمجة','مجموعة فوسفات','جزيئات سكر'],a:1,e:'الستيرويدات تتميز بهيكل أربع حلقات كربونية مندمجة.'},
+  {t:'mcq',q:'أيٌّ مما يلي ليس من وظائف الدهون؟',o:['تخزين الطاقة','مكون هيكلي لأغشية الخلايا','المصدر الرئيسي للطاقة السريعة كالجلوكوز','سلائف للهرمونات الستيرويدية'],a:2,e:'الجلوكوز مصدر الطاقة السريعة. الدهون طاقة طويلة الأمد.'},
+  {t:'mcq',q:'جرام واحد من الدهون يمد الجسم بحوالي:',o:['4 كيلو كالوري','9 كيلو كالوري','7 كيلو كالوري','2 كيلو كالوري'],a:1,e:'الدهون = 9 kcal/g، الكربوهيدرات والبروتين = 4 kcal/g.'},
+  {t:'mcq',q:'الدهون تساعد في امتصاص:',o:['الفيتامينات المذابة في الماء','الفيتامينات المذابة في الدهون (A D E K)','المعادن فقط','الأحماض الأمينية'],a:1,e:'الفيتامينات ADEK تذوب في الدهون وتحتاجها للامتصاص.'},
+  {t:'mcq',q:'غمد الميلين غني بـ:',o:['الدهون الثلاثية','السفينجوميلين','الشمع','الزيوت الثابتة'],a:1,e:'السفينجوميلين مكون رئيسي لغمد الميلين العازل للأعصاب.'},
+  {t:'mcq',q:'البروستاجلاندين تُشتق من:',o:['الكوليسترول','الأحماض الدهنية (حمض الأراكيدونيك)','الجلسرول','الكربوهيدرات'],a:1,e:'البروستاجلاندين تُصنع من حمض الأراكيدونيك C20:4.'},
+  {t:'mcq',q:'الكوليسترول مهم من أجل:',o:['الحفاظ على طلاقة الغشاء','تكوين الطبقة الدهنية المزدوجة وحده','توفير الطاقة خلال الصيام','العمل كحاجز مائي فقط'],a:0,e:'الكوليسترول ينظم طلاقة أغشية الخلايا.'},
+  // T/F
+  {t:'tf',q:'الدهون ذائبة في الماء وغير ذائبة في الإيثر والكلوروفورم.',a:false,e:'العكس صحيح: الدهون غير ذائبة في الماء وذائبة في المذيبات العضوية.'},
+  {t:'tf',q:'الأحماض الدهنية المشبعة عادةً صلبة في درجة حرارة الغرفة.',a:true,e:'صحيح. سلاسلها المستقيمة تتراص بإحكام فتكون صلبة.'},
+  {t:'tf',q:'الدهون الحيوانية مصدر غني بالأحماض الدهنية المشبعة.',a:true,e:'صحيح. الزبدة والشحوم غنية بالمشبعة.'},
+  {t:'tf',q:'الدهون غير المشبعة تحتوي على انحناءات تمنع التراص المحكم مما يجعلها سائلة.',a:true,e:'صحيح. الروابط السيس تُحدث انحناءات تخفض درجة الانصهار.'},
+  {t:'tf',q:'جميع الروابط المزدوجة الطبيعية في الأحماض الدهنية في التكوين الترانس.',a:false,e:'خطأ. الطبيعية في التكوين السيس. الترانس يوجد في الدهون المهدرجة صناعياً.'},
+  {t:'tf',q:'الشمع يحتوي على كحول أعلى وزناً جزيئياً مقارنةً بالدهون والزيوت.',a:true,e:'صحيح. الشمع يستخدم كحولات أحادية عالية الوزن.'},
+  {t:'tf',q:'الدهون الثلاثية هي الشكل الرئيسي لتخزين الدهون في الجسم.',a:true,e:'صحيح. تُخزَّن في الأنسجة الشحمية.'},
+  {t:'tf',q:'الفسفوليبيدات جزيئات غير قطبية.',a:false,e:'خطأ. مذبذبة: رأس قطبي محب للماء + ذيلان غير قطبيين.'},
+  {t:'tf',q:'الليسيثين (فسفاتيديل كولين) هو الفسفوليبيد الأكثر وفرة في أغشية الخلايا.',a:true,e:'صحيح.'},
+  {t:'tf',q:'الجليكوليبيدات تحتوي على سفينجوزين وكربوهيدرات.',a:true,e:'صحيح. الجليكوليبيدات = سفينجوزين + حمض دهني + سكر.'},
+  {t:'tf',q:'الستيرويدات لها هيكل مبني على أربع حلقات كربونية مندمجة.',a:true,e:'صحيح.'},
+  {t:'tf',q:'الدهون تمد الجسم بحوالي 4 كيلو كالوري لكل جرام.',a:false,e:'خطأ. الدهون = 9 kcal/g.'},
+  {t:'tf',q:'الكوليسترول سليفة للهرمونات الستيرويدية مثل الكورتيزول والتستوستيرون.',a:true,e:'صحيح.'},
+  {t:'tf',q:'الشمع يساعد في منع فقدان الماء في النباتات وحماية الجلد.',a:true,e:'صحيح. طبقة واقية تمنع التبخر.'},
+  {t:'tf',q:'الأحماض الدهنية المكون الرئيسي للصابون لأن ذيولها تذوب في الزيت ورؤوسها في الماء.',a:true,e:'صحيح. الخاصية المذبذبة تجعل الصابون يعمل كمستحلب.'},
+  // ESSAY
+  {t:'essay',q:'عرّف الدهون واشرح لماذا تُصنَّف كمجموعة غير متجانسة. اذكر خصائصها الفيزيائية المشتركة.',a:'الدهون مجموعة غير متجانسة تشمل الدهون والزيوت والستيرويدات والشمع. تُصنَّف معاً بسبب خصائصها الفيزيائية:\n• غير ذائبة في الماء\n• ذائبة في المذيبات العضوية (إيثر، كلوروفورم، بنزين)\n• أخف كثافةً من الماء'},
+  {t:'essay',q:'قارن بين الأحماض الدهنية المشبعة وغير المشبعة من حيث التركيب، الحالة الفيزيائية، المصادر، ودرجة الانصهار.',a:'المشبعة: لا روابط مزدوجة، سلاسل مستقيمة، صلبة، حيوانية المصدر، درجة انصهار مرتفعة.\n\nغير المشبعة: رابطة مزدوجة واحدة أو أكثر (سيس) تُحدث انحناءات، سائلة، نباتية المصدر، درجة انصهار منخفضة تتناسب عكسياً مع عدد الروابط المزدوجة.'},
+  {t:'essay',q:'صف تركيب الدهون الثلاثية. فرِّق بين البسيطة والمختلطة مع أمثلة.',a:'الدهون الثلاثية = جلسرول واحد + 3 أحماض دهنية بروابط إسترية.\n\nبسيطة: الأحماض الثلاثة متطابقة → مثال: Tristearin\nمختلطة: الأحماض مختلفة → مثال: Palmito-oleo-stearin'},
+  {t:'essay',q:'ما هي الدهون المعقدة؟ صف تركيب الفسفوليبيدات مع ذكر الليسيثين والسفينجوميلين.',a:'الدهون المعقدة تحتوي على مجموعات إضافية غير الأحماض الدهنية والكحول.\n\nالفسفوليبيدات: جزيئات مذبذبة تُشكّل الطبقة الدهنية المزدوجة.\n• الليسيثين: الأكثر وفرة في أغشية الخلايا، يحتوي على الكولين.\n• السفينجوميلين: يحتوي على السفينجوزين بدل الجلسرول، مكون رئيسي لغمد الميلين.'},
+  {t:'essay',q:'ناقش خمس وظائف بيولوجية مهمة للدهون في جسم الإنسان.',a:'1. مصدر طاقة مركَّز: 9 kcal/g\n2. تخزين الطاقة: كدهون ثلاثية في الأنسجة الشحمية\n3. مكونات هيكلية: الفسفوليبيدات والكوليسترول في أغشية الخلايا\n4. العزل الحراري وحماية الأعضاء الداخلية\n5. سلائف هرمونات ستيرويدية + امتصاص فيتامينات ADEK + عزل الأعصاب'}
+];
+
+const L = ['A','B','C','D'];
+let answered = new Array(Q.length).fill(false);
+let userAns   = new Array(Q.length).fill(null);
+let correct = 0, wrong = 0;
+
+function build() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  document.getElementById('hT').textContent = Q.length;
+  let lastType = null;
+
+  Q.forEach((q, i) => {
+    if (q.t !== lastType) {
+      const s = document.createElement('div');
+      s.className = 'sec-head';
+      const lm = {mcq:'🔵 اختيار متعدد · MCQ', tf:'✅ صح / خطأ · True or False', essay:'📝 أسئلة مقالية · Essay'};
+      s.innerHTML = `<div class="sec-line"></div><div class="sec-lbl">${lm[q.t]}</div><div class="sec-line"></div>`;
+      app.appendChild(s);
+      lastType = q.t;
+    }
+
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = `c${i}`;
+    const bm = {mcq:'b-mcq',tf:'b-tf',essay:'b-essay'};
+    const sm = {mcq:'MCQ',tf:'T/F',essay:'ESSAY'};
+    card.innerHTML = `
+      <div class="q-meta">
+        <span class="q-num">Q${String(i+1).padStart(2,'0')}</span>
+        <span class="q-badge ${bm[q.t]}">${sm[q.t]}</span>
+        <span id="ico${i}" class="q-ico"></span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div id="o${i}"></div>
+      <div class="feedback" id="fb${i}"></div>
+    `;
+    app.appendChild(card);
+    renderOpts(q, i);
+  });
+
+  updateHdr();
+}
+
+function renderOpts(q, i) {
+  const c = document.getElementById(`o${i}`);
+  c.innerHTML = '';
+
+  if (q.t === 'mcq') {
+    const g = document.createElement('div'); g.className = 'opts';
+    q.o.forEach((opt, j) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.innerHTML = `<span class="opt-lbl">${L[j]}</span>${opt}`;
+      b.onclick = () => doMCQ(i, j);
+      g.appendChild(b);
+    });
+    c.appendChild(g);
+
+  } else if (q.t === 'tf') {
+    const r = document.createElement('div'); r.className = 'tf-row';
+    [true, false].forEach((val, j) => {
+      const b = document.createElement('button');
+      b.className = `tf-btn ${val ? 'tf-true' : 'tf-false'}`;
+      b.innerHTML = `<span class="tf-ico">${val ? '✅' : '❌'}</span>${val ? 'صحيح' : 'خطأ'}`;
+      b.onclick = () => doTF(i, val);
+      r.appendChild(b);
+    });
+    c.appendChild(r);
+
+  } else {
+    const box = document.createElement('div'); box.className = 'essay-box';
+    box.innerHTML = `
+      <div class="essay-lbl">📖 الإجابة النموذجية</div>
+      <div class="essay-ans">${q.a.replace(/\n/g,'<br>')}</div>
+      <div class="essay-note">💡 سؤال مقالي — راجع الإجابة النموذجية وقارنها بإجابتك.</div>
+    `;
+    c.appendChild(box);
+    answered[i] = true;
+  }
+}
+
+function doMCQ(i, chosen) {
+  if (answered[i]) return;
+  const q = Q[i];
+  answered[i] = true; userAns[i] = chosen;
+  const ok = chosen === q.a;
+  if (ok) correct++; else wrong++;
+  const btns = document.querySelectorAll(`#o${i} .opt`);
+  btns.forEach((b, j) => {
+    b.disabled = true; b.onclick = null;
+    if (j === q.a) b.classList.add('correct');
+    else if (j === chosen && !ok) b.classList.add('wrong');
+  });
+  finalize(i, ok, q.e);
+}
+
+function doTF(i, chosen) {
+  if (answered[i]) return;
+  const q = Q[i];
+  answered[i] = true; userAns[i] = chosen;
+  const ok = chosen === q.a;
+  if (ok) correct++; else wrong++;
+  const btns = document.querySelectorAll(`#o${i} .tf-btn`);
+  btns.forEach((b, j) => {
+    b.disabled = true; b.onclick = null;
+    const val = j === 0;
+    if (val === q.a) b.classList.add('correct');
+    else if (chosen === val && val !== q.a) b.classList.add('wrong');
+  });
+  finalize(i, ok, q.e);
+}
+
+function finalize(i, ok, exp) {
+  const fb = document.getElementById(`fb${i}`);
+  fb.className = `feedback ${ok ? 'fb-c' : 'fb-w'} show`;
+  fb.innerHTML = `
+    <span class="fb-icon">${ok ? '🎯' : '💡'}</span>
+    <div>
+      <div class="fb-title ${ok ? 'ftc' : 'ftw'}">${ok ? 'إجابة صحيحة! 🎉' : 'إجابة خاطئة'}</div>
+      <div class="fb-detail">${exp}</div>
+    </div>`;
+  document.getElementById(`ico${i}`).textContent = ok ? '✅' : '❌';
+  document.getElementById(`c${i}`).classList.add('done');
+  updateHdr();
+  checkDone();
+}
+
+function updateHdr() {
+  const inter = Q.filter(q => q.t !== 'essay');
+  const done = inter.filter((q, k) => {
+    const idx = Q.indexOf(q);
+    return answered[idx] && userAns[idx] !== null;
+  }).length;
+  document.getElementById('hC').textContent = correct;
+  document.getElementById('hW').textContent = wrong;
+  document.getElementById('hD').textContent = done;
+  document.getElementById('pFill').style.width = `${(done / inter.length) * 100}%`;
+}
+
+function checkDone() {
+  const inter = Q.filter(q => q.t !== 'essay');
+  const allDone = inter.every(q => {
+    const idx = Q.indexOf(q);
+    return answered[idx] && userAns[idx] !== null;
+  });
+  if (allDone) {
+    const pct = Math.round((correct / inter.length) * 100);
+    const msgs = ['تحتاج مراجعة أكثر 📚','راجع الأسئلة التي أخطأت فيها 👍','جيد جداً! 🌟','ممتاز! أنت متمكن من المادة 🏆'];
+    const mi = pct >= 90 ? 3 : pct >= 75 ? 2 : pct >= 60 ? 1 : 0;
+    document.getElementById('rScore').textContent = pct + '%';
+    document.getElementById('rMsg').textContent = msgs[mi];
+    document.getElementById('rC').textContent = correct;
+    document.getElementById('rW').textContent = wrong;
+    document.getElementById('rT').textContent = inter.length;
+    document.getElementById('resBar').classList.add('show');
+  }
+}
+
+function restart() {
+  answered = new Array(Q.length).fill(false);
+  userAns   = new Array(Q.length).fill(null);
+  correct = 0; wrong = 0;
+  document.getElementById('resBar').classList.remove('show');
+  build();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+build();
+</script>
+</body>
+</html>
